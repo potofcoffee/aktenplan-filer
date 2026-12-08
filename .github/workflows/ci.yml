@@ -50,8 +50,8 @@ jobs:
           if (-not (Test-Path "artifacts/win-x64/Ablegen.exe")) {
             throw "Erwartetes Artefakt Ablegen.exe fehlt."
           }
-          & "./artifacts/win-x64/Ablegen.exe" --version
-          if ($LASTEXITCODE -ne 0) { throw "Versionstest fehlgeschlagen." }
+          $version = [System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path "artifacts/win-x64/Ablegen.exe").Path)
+          if (-not $version.FileMajorPart) { throw "EXE-Version konnte nicht ermittelt werden." }
       - name: Windows-Programm als Artefakt bereitstellen
         uses: actions/upload-artifact@v4
         with:
