@@ -1,0 +1,61 @@
+name: Build und Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    name: Windows-Build, Tests und Einzeldatei
+    runs-on: windows-latest
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+      - name: .NET-SDK einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Projektdateien prüfen
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "AktenplanFiler.slnx")) {
+            throw "Solution fehlt: Codex muss AktenplanFiler.slnx und Projekte zuerst implementieren."
+          }
+          if (-not (Test-Path "src/AktenplanFiler.Windows/AktenplanFiler.Windows.csproj")) {
+            throw "Windows-Projekt fehlt: src/AktenplanFiler.Windows/AktenplanFiler.Windows.csproj"
+          }
+      - name: Abhängigkeiten wiederherstellen
+        run: dotnet restore AktenplanFiler.slnx
+      - name: Mit Warnungen als Fehler bauen
+        run: dotnet build AktenplanFiler.slnx --configuration Release --no-restore -warnaserror
+      - name: Tests ausführen
+        run: dotnet test AktenplanFiler.slnx --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Selbstenthaltende EXE veröffentlichen
+        run: >
+          dotnet publish src/AktenplanFiler.Windows/AktenplanFiler.Windows.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:PublishReadyToRun=false
+          -p:PublishTrimmed=false
+          --output artifacts/win-x64
+      - name: EXE prüfen
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "artifacts/win-x64/Ablegen.exe")) {
+            throw "Erwartetes Artefakt Ablegen.exe fehlt."
+          }
+          & "./artifacts/win-x64/Ablegen.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "Versionstest fehlgeschlagen." }
+      - name: Windows-Programm als Artefakt bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ablegen-win-x64
+          path: artifacts/win-x64/
+          if-no-files-found: error
+          retention-days: 30
