@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+TestResults/
+coverage/
+*.trx
+publish/
+artifacts/
+*.zip
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
