@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/AktenplanFiler.Core/AktenplanFiler.Core.csproj" />
+  <Project Path="src/AktenplanFiler.Windows/AktenplanFiler.Windows.csproj" />
+  <Project Path="tests/AktenplanFiler.Tests/AktenplanFiler.Tests.csproj" />
+</Solution>
